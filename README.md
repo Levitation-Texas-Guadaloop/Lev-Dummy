@@ -35,6 +35,7 @@ maglev/                     shared core (single source of truth)
 layer1_openloop.py          Layer 1: open-loop crash, confirms the RHP pole
 layer2_current_loop.py      Layer 2: inner PI current loop, bandwidth vs. pole
 layer3_siso_stabilizer.py   Layer 3: PID outer loop, Bode/margins + nested sim
+layer4_lqr.py               Layer 4: LQR state feedback + observer (MIMO-ready)
 bode_poles/                 prior standalone study: the RHP-pole bandwidth limit
 ```
 
@@ -45,6 +46,7 @@ pip install -r requirements.txt
 python3 layer1_openloop.py        # -> figures/layer1_*.png
 python3 layer2_current_loop.py    # -> figures/layer2_*.png
 python3 layer3_siso_stabilizer.py # -> figures/layer3_*.png
+python3 layer4_lqr.py             # -> figures/layer4_lqr.png
 ```
 
 Each script is standalone, prints its key diagnostics to stdout, and writes its
@@ -57,5 +59,7 @@ figures to `figures/`.
    5–10× the ~4.3 Hz mechanical pole.
 3. **Layer 3** — wrap the PID outer gap loop; read the stability margins off the
    Bode plot, then confirm them on the full nonlinear nested-loop sim.
+4. **Layer 4** — LQR state feedback in generic matrix form (the MIMO template),
+   with a Luenberger observer supplying the unmeasured velocity.
 
-Next (not in this repo yet): Layer 4 LQR, Layer 5 four-corner MIMO.
+Next (not in this repo yet): Layer 5 four-corner MIMO, Layer 6 EKF.
