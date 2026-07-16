@@ -51,7 +51,8 @@ def main():
     # Perturbing the gap CLOSED raises the force above gravity -> the gap keeps
     # closing -> crash to the rail. (Perturbing it open gives the mirror-image
     # runaway where the pod falls away; either branch proves the instability.)
-    state0 = [s0 * 0.99, 0.0, i_eq]
+    # state0 = [s0 * 0.99, 0.0, i_eq]
+    state0 = [s0 * 1.00, 0.0, i_eq]
 
     def hit_contact(t, s, *a):
         return s[0] - 1e-4                        # stop when gap -> 0.1 mm
@@ -76,9 +77,20 @@ def main():
     # as the gap closes and the growth accelerates past the linear pole.
     dx = np.abs(sol.y[0] - s0)
     lin = (dx > 0.02 * s0) & (dx < 0.12 * s0)     # small-signal band
-    slope, _ = np.polyfit(t[lin], np.log(dx[lin]), 1)
-    print(f"fitted growth rate         = {slope:.1f} rad/s "
-          f"(predicted {p_rad:.1f}, error {100*abs(slope-p_rad)/p_rad:.1f}%)")
+
+    slope = None
+    if np.count_nonzero(lin) >= 2:
+        slope, _ = np.polyfit(t[lin], np.log(dx[lin]), 1)
+        print(f"fitted growth rate         = {slope:.1f} rad/s "
+              f"(predicted {p_rad:.1f}, error {100*abs(slope-p_rad)/p_rad:.1f}%)")
+    else:
+        # Pod never left the small-signal band in this window: it was started at
+        # (or too near) the unstable equilibrium, so there is simply no divergence
+        # to fit. Correct outcome for a zero/tiny perturbation -- report it plainly
+        # rather than fabricate a slope. Perturb the gap (e.g. state0 x = s0*0.99)
+        # or lengthen t_span to see the crash.
+        print("fitted growth rate         = n/a  (pod held at the unstable "
+              "equilibrium; no divergence in window)")
 
     # --- Plot ----------------------------------------------------------------
     fig, (ax_g, ax_i) = plt.subplots(1, 2, figsize=(11, 4))
@@ -91,11 +103,14 @@ def main():
     ax_g.legend(fontsize=9)
     ax_g.grid(True, alpha=0.3)
 
-    # log-magnitude of the perturbation with the predicted slope overlaid
-    ax_i.semilogy(t * 1e3, dx * 1e3, lw=2, color="#2563eb", label="|gap - s0| (sim)")
-    t_ref = t[lin]
-    ax_i.semilogy(t_ref * 1e3, dx[lin][0] * 1e3 * np.exp(p_rad * (t_ref - t_ref[0])),
-                  "k--", lw=1.5, label=f"exp(+{p_rad:.0f} t): predicted pole")
+    # log-magnitude of the perturbation with the predicted slope overlaid.
+    # Floor dx so an exact-equilibrium start (dx == 0) doesn't hit log(0).
+    ax_i.semilogy(t * 1e3, np.maximum(dx, 1e-9) * 1e3, lw=2, color="#2563eb",
+                  label="|gap - s0| (sim)")
+    if slope is not None:
+        t_ref = t[lin]
+        ax_i.semilogy(t_ref * 1e3, dx[lin][0] * 1e3 * np.exp(p_rad * (t_ref - t_ref[0])),
+                      "k--", lw=1.5, label=f"exp(+{p_rad:.0f} t): predicted pole")
     ax_i.set_xlabel("time [ms]")
     ax_i.set_ylabel("gap perturbation [mm]")
     ax_i.set_title("Growth rate matches sqrt(k_s/m)")
