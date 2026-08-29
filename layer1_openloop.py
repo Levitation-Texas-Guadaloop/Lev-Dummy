@@ -51,8 +51,7 @@ def main():
     # Perturbing the gap CLOSED raises the force above gravity -> the gap keeps
     # closing -> crash to the rail. (Perturbing it open gives the mirror-image
     # runaway where the pod falls away; either branch proves the instability.)
-    # state0 = [s0 * 0.99, 0.0, i_eq]
-    state0 = [s0 * 1.00, 0.0, i_eq]
+    state0 = [s0 * 0.99, 0.0, i_eq]
 
     def hit_contact(t, s, *a):
         return s[0] - 1e-4                        # stop when gap -> 0.1 mm
